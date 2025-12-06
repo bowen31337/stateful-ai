@@ -1,0 +1,795 @@
+<html lang="en" class="scroll-smooth"><head>
+
+    
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>The AI That Remembers: Stateful Agents</title>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&amp;family=JetBrains+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,1,0">
+        <script>
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        fontFamily: {
+                            sans: ['Inter', 'sans-serif'],
+                            mono: ['JetBrains Mono', 'monospace'],
+                        },
+                        colors: {
+                            brand: {
+                                dark: '#0f172a',
+                                card: '#1e293b',
+                                accent: '#06b6d4', // cyan-500
+                                purple: '#8b5cf6', // violet-500
+                                success: '#10b981', // emerald-500
+                            }
+                        },
+                        animation: {
+                            'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                            'float': 'float 6s ease-in-out infinite',
+                        },
+                        keyframes: {
+                            float: {
+                                '0%, 100%': { transform: 'translateY(0)' },
+                                '50%': { transform: 'translateY(-10px)' },
+                            }
+                        }
+                    }
+                }
+            }
+        </script>
+        <style>
+            body {
+                background-color: #0f172a;
+                color: #e2e8f0;
+            }
+            .glass-panel {
+                background: rgba(30, 41, 59, 0.7);
+                backdrop-filter: blur(10px);
+                border: 1px solid rgba(255, 255, 255, 0.1);
+            }
+            .gradient-text {
+                background: linear-gradient(to right, #22d3ee, #a78bfa);
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+            }
+            /* Custom Scrollbar */
+            ::-webkit-scrollbar {
+                width: 8px;
+            }
+            ::-webkit-scrollbar-track {
+                background: #0f172a;
+            }
+            ::-webkit-scrollbar-thumb {
+                background: #334155;
+                border-radius: 4px;
+            }
+            ::-webkit-scrollbar-thumb:hover {
+                background: #475569;
+            }
+            .chat-bubble {
+                position: relative;
+                max-width: 80%;
+                padding: 10px 16px;
+                border-radius: 12px;
+                margin-bottom: 8px;
+                animation: fadeIn 0.3s ease-out;
+            }
+            @keyframes fadeIn {
+                from { opacity: 0; transform: translateY(5px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+        </style>
+    <style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:Inter, sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:JetBrains Mono, monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0px}.left-1{left:0.25rem}.left-1\/2{left:50%}.right-0{right:0px}.top-0{top:0px}.top-1{top:0.25rem}.top-1\/2{top:50%}.z-10{z-index:10}.z-50{z-index:50}.order-1{order:1}.order-2{order:2}.mx-auto{margin-left:auto;margin-right:auto}.mb-10{margin-bottom:2.5rem}.mb-12{margin-bottom:3rem}.mb-16{margin-bottom:4rem}.mb-2{margin-bottom:0.5rem}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.mb-6{margin-bottom:1.5rem}.mt-1{margin-top:0.25rem}.mt-4{margin-top:1rem}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-12{height:3rem}.h-16{height:4rem}.h-2{height:0.5rem}.h-24{height:6rem}.h-64{height:16rem}.h-8{height:2rem}.h-96{height:24rem}.h-\[40px\]{height:40px}.h-\[450px\]{height:450px}.h-full{height:100%}.min-h-\[350px\]{min-height:350px}.w-0{width:0px}.w-0\.5{width:0.125rem}.w-12{width:3rem}.w-2{width:0.5rem}.w-32{width:8rem}.w-64{width:16rem}.w-96{width:24rem}.w-\[140px\]{width:140px}.w-full{width:100%}.max-w-2xl{max-width:42rem}.max-w-4xl{max-width:56rem}.max-w-5xl{max-width:64rem}.max-w-6xl{max-width:72rem}.flex-1{flex:1 1 0%}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.-translate-y-1\/2{--tw-translate-y:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.translate-x-1\/2{--tw-translate-x:50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes pulse{50%{opacity:.5}}.animate-pulse{animation:pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite}.cursor-default{cursor:default}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.flex-col{flex-direction:column}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-12{gap:3rem}.gap-2{gap:0.5rem}.gap-4{gap:1rem}.gap-6{gap:1.5rem}.gap-8{gap:2rem}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-6 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.scroll-smooth{scroll-behavior:smooth}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-l-4{border-left-width:4px}.border-r{border-right-width:1px}.border-t{border-top-width:1px}.border-brand-accent{--tw-border-opacity:1;border-color:rgb(6 182 212 / var(--tw-border-opacity, 1))}.border-brand-accent\/20{border-color:rgb(6 182 212 / 0.2)}.border-brand-success{--tw-border-opacity:1;border-color:rgb(16 185 129 / var(--tw-border-opacity, 1))}.border-red-500{--tw-border-opacity:1;border-color:rgb(239 68 68 / var(--tw-border-opacity, 1))}.border-slate-600{--tw-border-opacity:1;border-color:rgb(71 85 105 / var(--tw-border-opacity, 1))}.border-slate-700{--tw-border-opacity:1;border-color:rgb(51 65 85 / var(--tw-border-opacity, 1))}.border-slate-800{--tw-border-opacity:1;border-color:rgb(30 41 59 / var(--tw-border-opacity, 1))}.border-white\/10{border-color:rgb(255 255 255 / 0.1)}.bg-black{--tw-bg-opacity:1;background-color:rgb(0 0 0 / var(--tw-bg-opacity, 1))}.bg-brand-accent{--tw-bg-opacity:1;background-color:rgb(6 182 212 / var(--tw-bg-opacity, 1))}.bg-brand-accent\/10{background-color:rgb(6 182 212 / 0.1)}.bg-brand-accent\/20{background-color:rgb(6 182 212 / 0.2)}.bg-brand-purple{--tw-bg-opacity:1;background-color:rgb(139 92 246 / var(--tw-bg-opacity, 1))}.bg-brand-purple\/20{background-color:rgb(139 92 246 / 0.2)}.bg-brand-success\/20{background-color:rgb(16 185 129 / 0.2)}.bg-slate-700{--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.bg-slate-800\/50{background-color:rgb(30 41 59 / 0.5)}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-slate-900\/50{background-color:rgb(15 23 42 / 0.5)}.bg-slate-950{--tw-bg-opacity:1;background-color:rgb(2 6 23 / var(--tw-bg-opacity, 1))}.bg-slate-950\/50{background-color:rgb(2 6 23 / 0.5)}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-gradient-to-b{background-image:linear-gradient(to bottom, var(--tw-gradient-stops))}.from-slate-900{--tw-gradient-from:#0f172a var(--tw-gradient-from-position);--tw-gradient-to:rgb(15 23 42 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.to-brand-dark{--tw-gradient-to:#0f172a var(--tw-gradient-to-position)}.object-cover{object-fit:cover}.p-1{padding:0.25rem}.p-2{padding:0.5rem}.p-3{padding:0.75rem}.p-4{padding:1rem}.p-6{padding:1.5rem}.p-8{padding:2rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-4{padding-left:1rem;padding-right:1rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-12{padding-top:3rem;padding-bottom:3rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-24{padding-top:6rem;padding-bottom:6rem}.pb-20{padding-bottom:5rem}.pt-32{padding-top:8rem}.text-center{text-align:center}.font-mono{font-family:JetBrains Mono, monospace}.font-sans{font-family:Inter, sans-serif}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-5xl{font-size:3rem;line-height:1}.text-9xl{font-size:8rem;line-height:1}.text-\[10px\]{font-size:10px}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-relaxed{line-height:1.625}.leading-tight{line-height:1.25}.tracking-tight{letter-spacing:-0.025em}.tracking-wider{letter-spacing:0.05em}.text-brand-accent{--tw-text-opacity:1;color:rgb(6 182 212 / var(--tw-text-opacity, 1))}.text-brand-purple{--tw-text-opacity:1;color:rgb(139 92 246 / var(--tw-text-opacity, 1))}.text-brand-success{--tw-text-opacity:1;color:rgb(16 185 129 / var(--tw-text-opacity, 1))}.text-green-400{--tw-text-opacity:1;color:rgb(74 222 128 / var(--tw-text-opacity, 1))}.text-orange-400{--tw-text-opacity:1;color:rgb(251 146 60 / var(--tw-text-opacity, 1))}.text-red-400{--tw-text-opacity:1;color:rgb(248 113 113 / var(--tw-text-opacity, 1))}.text-red-500{--tw-text-opacity:1;color:rgb(239 68 68 / var(--tw-text-opacity, 1))}.text-slate-200{--tw-text-opacity:1;color:rgb(226 232 240 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.opacity-0{opacity:0}.opacity-100{opacity:1}.opacity-20{opacity:0.2}.opacity-50{opacity:0.5}.mix-blend-overlay{mix-blend-mode:overlay}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-cyan-500\/20{--tw-shadow-color:rgb(6 182 212 / 0.2);--tw-shadow:var(--tw-shadow-colored)}.blur-3xl{--tw-blur:blur(64px);filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-colors{transition-property:color, background-color, border-color, fill, stroke, -webkit-text-decoration-color;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, -webkit-text-decoration-color;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-opacity{transition-property:opacity;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-300{transition-duration:300ms}.duration-500{transition-duration:500ms}.ease-in-out{transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1)}.selection\:bg-brand-accent *::selection{--tw-bg-opacity:1;background-color:rgb(6 182 212 / var(--tw-bg-opacity, 1))}.selection\:text-brand-dark *::selection{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.selection\:bg-brand-accent::selection{--tw-bg-opacity:1;background-color:rgb(6 182 212 / var(--tw-bg-opacity, 1))}.selection\:text-brand-dark::selection{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.hover\:-translate-y-2:hover{--tw-translate-y:-0.5rem;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.hover\:scale-\[1\.02\]:hover{--tw-scale-x:1.02;--tw-scale-y:1.02;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.hover\:border-brand-accent\/30:hover{border-color:rgb(6 182 212 / 0.3)}.hover\:border-brand-accent\/50:hover{border-color:rgb(6 182 212 / 0.5)}.hover\:border-brand-purple\/30:hover{border-color:rgb(139 92 246 / 0.3)}.hover\:border-brand-purple\/50:hover{border-color:rgb(139 92 246 / 0.5)}.hover\:border-brand-success\/30:hover{border-color:rgb(16 185 129 / 0.3)}.hover\:border-brand-success\/50:hover{border-color:rgb(16 185 129 / 0.5)}.hover\:border-orange-400\/30:hover{border-color:rgb(251 146 60 / 0.3)}.hover\:bg-cyan-400:hover{--tw-bg-opacity:1;background-color:rgb(34 211 238 / var(--tw-bg-opacity, 1))}.hover\:bg-cyan-600:hover{--tw-bg-opacity:1;background-color:rgb(8 145 178 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-700:hover{--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}.hover\:bg-violet-600:hover{--tw-bg-opacity:1;background-color:rgb(124 58 237 / var(--tw-bg-opacity, 1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.hover\:shadow-xl:hover{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.hover\:shadow-brand-accent\/10:hover{--tw-shadow-color:rgb(6 182 212 / 0.1);--tw-shadow:var(--tw-shadow-colored)}.hover\:shadow-brand-purple\/10:hover{--tw-shadow-color:rgb(139 92 246 / 0.1);--tw-shadow:var(--tw-shadow-colored)}.hover\:shadow-brand-success\/10:hover{--tw-shadow-color:rgb(16 185 129 / 0.1);--tw-shadow:var(--tw-shadow-colored)}.hover\:shadow-orange-400\/10:hover{--tw-shadow-color:rgb(251 146 60 / 0.1);--tw-shadow:var(--tw-shadow-colored)}.group:hover .group-hover\:bg-brand-accent{--tw-bg-opacity:1;background-color:rgb(6 182 212 / var(--tw-bg-opacity, 1))}.group:hover .group-hover\:bg-brand-purple{--tw-bg-opacity:1;background-color:rgb(139 92 246 / var(--tw-bg-opacity, 1))}.group:hover .group-hover\:bg-brand-success{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.group:hover .group-hover\:bg-orange-400{--tw-bg-opacity:1;background-color:rgb(251 146 60 / var(--tw-bg-opacity, 1))}.group:hover .group-hover\:text-brand-accent{--tw-text-opacity:1;color:rgb(6 182 212 / var(--tw-text-opacity, 1))}.group:hover .group-hover\:text-brand-purple{--tw-text-opacity:1;color:rgb(139 92 246 / var(--tw-text-opacity, 1))}.group:hover .group-hover\:text-brand-success{--tw-text-opacity:1;color:rgb(16 185 129 / var(--tw-text-opacity, 1))}.group:hover .group-hover\:text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.group:hover .group-hover\:text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}@media (min-width: 768px){.md\:order-1{order:1}.md\:order-2{order:2}.md\:flex{display:flex}.md\:w-1\/2{width:50%}.md\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.md\:flex-row{flex-direction:row}.md\:p-8{padding:2rem}.md\:text-4xl{font-size:2.25rem;line-height:2.5rem}.md\:text-7xl{font-size:4.5rem;line-height:1}}@media (min-width: 1024px){.lg\:col-span-1{grid-column:span 1 / span 1}.lg\:col-span-2{grid-column:span 2 / span 2}.lg\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.lg\:grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}}</style><link type="text/css" href="https://fonts.googleapis.com/css2?family=Google+Symbols:opsz,wght,FILL,GRAD,ROND@24,400,0,0,50&amp;icon_names=link" rel="stylesheet"><style id="dyn-img-link-styles-di-script">
+          .dyn-img-link-wrapper-di-script {
+            anchor-scope: all;
+            display: contents;
+            position: relative;
+            z-index: 1;
+          }
+    
+          .dyn-img-link-wrapper-di-script img {
+            anchor-name: --photo;
+            display: block;
+            max-width: 100%;
+          }
+    
+          .dyn-img-link-di-script {
+            z-index: 999999;
+            background-color: rgba(0, 0, 0, 0.5);
+            border-radius: 9999px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+            color: white;
+            height: clamp(13px, calc(max(anchor-size(width), anchor-size(height)) * 0.3), 21px);
+            width: clamp(13px, calc(max(anchor-size(width), anchor-size(height)) * 0.3), 21px);
+            padding: 4px;
+            position: absolute;
+    
+            bottom: anchor(bottom);
+            left: anchor(left);
+            margin-left: 10px;
+            margin-bottom: 10px;
+    
+            transition: background-color 0.2s ease-in-out;
+          }
+    
+          .dyn-img-link-di-script:hover {
+            background-color: rgba(0, 0, 0, 0.8);
+          }
+    
+          .dyn-img-link-di-script span {
+            font-size: 14px;
+            vertical-align: top;
+          }
+    
+          .dyn-img-attribution-button-di-script {
+            z-index: 999999;
+            background-color: rgba(0, 0, 0, 0.5);
+            border-radius: 9999px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+            color: white;
+            width: clamp(13px, calc(max(anchor-size(width), anchor-size(height)) * 0.3), 21px);
+            height: clamp(13px, calc(max(anchor-size(width), anchor-size(height)) * 0.3), 21px);
+            padding: 4px;
+    
+            position: absolute;
+            position-anchor: --photo;
+            top: anchor(top);
+            right: anchor(right);
+            margin-top: 10px;
+            margin-right: 10px;
+    
+            transition: background-color 0.2s ease-in-out;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+          }
+    
+          .dyn-img-attribution-button-di-script:hover {
+            background-color: rgba(0, 0, 0, 0.8);
+          }
+    
+          .dyn-img-attribution-button-di-script span {
+            font-size: 14px;
+            vertical-align: top;
+          }
+    
+          .dyn-img-inline-attribution-di-script {
+            z-index: 999999;
+            font-size: 12px;
+            padding: 4px;
+            display: none;
+    
+            position: absolute;
+            position-anchor: --photo;
+            bottom: anchor(bottom);
+            right: anchor(right);
+            margin-bottom: 8px;
+            margin-right: 8px;
+    
+            max-width: 200px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            text-align: right;
+    
+            white-space: nowrap;
+            background-color: rgba(0, 0, 0, 0.8);
+            border-radius: 9999px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+            color: white;
+          }
+        </style></head>
+    <body class="antialiased font-sans selection:bg-brand-accent selection:text-brand-dark">
+    
+        <!-- Navigation / Progress -->
+        <nav class="fixed top-0 w-full z-50 glass-panel border-b border-white/10">
+            <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-brand-accent">psychology</span>
+                    <span class="font-bold text-lg tracking-tight">Stateful<span class="text-brand-accent">AI</span></span>
+                </div>
+                <div class="hidden md:flex gap-6 text-sm font-medium text-slate-400">
+                    <a href="#intro" class="hover:text-white transition">The Problem</a>
+                    <a href="#definition" class="hover:text-white transition">What is Stateful?</a>
+                    <a href="#comparison" class="hover:text-white transition">Vs Stateless</a>
+                    <a href="#architecture" class="hover:text-white transition">How it Works</a>
+                </div>
+            </div>
+        </nav>
+    
+        <!-- Hero Section -->
+        <header id="intro" class="pt-32 pb-20 px-4">
+            <div class="max-w-5xl mx-auto text-center">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-accent/10 text-brand-accent text-sm font-medium mb-6 border border-brand-accent/20">
+                    <span class="w-2 h-2 rounded-full bg-brand-accent animate-pulse"></span>
+                    Interactive Tutorial
+                </div>
+                <h1 class="text-5xl md:text-7xl font-bold mb-6 leading-tight">
+                    The AI That <span class="gradient-text">Remembers</span>
+                </h1>
+                <p class="text-xl text-slate-400 max-w-2xl mx-auto mb-12">
+                    Most AI today suffers from amnesia. Discover the revolution of <strong>Stateful Agents</strong>: systems that remember, learn, and maintain long-term goals.
+                </p>
+    
+                <!-- Interactive Component: Amnesia Simulator -->
+                <div class="max-w-4xl mx-auto bg-slate-800 rounded-2xl p-1 border border-slate-700 shadow-2xl">
+                    <div class="bg-slate-900 rounded-xl overflow-hidden flex flex-col md:flex-row h-[450px]">
+                        <!-- Left: Stateless -->
+                        <div class="flex-1 border-r border-slate-800 flex flex-col relative">
+                            <div class="p-4 border-b border-slate-800 bg-slate-900/50 flex items-center justify-between">
+                                <span class="flex items-center gap-2 font-semibold text-slate-400">
+                                    <span class="material-symbols-outlined text-red-400">timer_off</span>
+                                    Stateless LLM
+                                </span>
+                                <span class="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-500">Current Tech</span>
+                            </div>
+                            <div id="chat-stateless" class="flex-1 p-4 overflow-y-auto space-y-4 font-mono text-sm bg-slate-950/50">
+                                <!-- Messages injected via JS -->
+                            </div>
+                            <div class="p-4 border-t border-slate-800 bg-slate-900 z-10">
+                                <button id="btn-stateless" class="w-full py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg transition text-sm font-medium border border-slate-700">
+                                    Send Message
+                                </button>
+                            </div>
+                            <!-- Amnesia Effect Overlay -->
+                            <div id="amnesia-flash" class="absolute inset-0 bg-white pointer-events-none opacity-0 transition-opacity duration-500 mix-blend-overlay"></div>
+                        </div>
+    
+                        <!-- Right: Stateful -->
+                        <div class="flex-1 flex flex-col">
+                            <div class="p-4 border-b border-slate-800 bg-slate-900/50 flex items-center justify-between">
+                                <span class="flex items-center gap-2 font-semibold text-brand-accent">
+                                    <span class="material-symbols-outlined">memory</span>
+                                    Stateful Agent
+                                </span>
+                                <span class="text-xs px-2 py-0.5 rounded bg-brand-accent/20 text-brand-accent border border-brand-accent/20">The Future</span>
+                            </div>
+                            <div id="chat-stateful" class="flex-1 p-4 overflow-y-auto space-y-4 font-mono text-sm bg-slate-900">
+                                <!-- Messages injected via JS -->
+                            </div>
+                            <div class="p-4 border-t border-slate-800 bg-slate-900">
+                                <button id="btn-stateful" class="w-full py-2 bg-brand-accent hover:bg-cyan-400 text-slate-900 rounded-lg transition text-sm font-bold shadow-lg shadow-cyan-500/20">
+                                    Send Message
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <p class="mt-4 text-sm text-slate-500">Try interacting with both. Notice what happens when you ask the Stateless AI to recall previous info.</p>
+            </div>
+        </header>
+    
+        <!-- Section 1: Definition -->
+        <section id="definition" class="py-24 bg-slate-900 relative overflow-hidden">
+            <!-- Background decorative blob -->
+            <div class="absolute top-0 right-0 -translate-y-1/2 translate-x-1/2 w-96 h-96 bg-brand-purple/20 rounded-full blur-3xl pointer-events-none"></div>
+    
+            <div class="max-w-6xl mx-auto px-4">
+                <div class="flex flex-col md:flex-row gap-12 items-center mb-16">
+                    <div class="md:w-1/2">
+                        <svg viewBox="0 0 800 600" class="rounded-2xl shadow-2xl border border-slate-700 w-full hover:scale-[1.02] transition duration-500" xmlns="http://www.w3.org/2000/svg">
+                            <rect width="100%" height="100%" fill="#1e293b"/>
+                            <text x="50%" y="50%" font-family="sans-serif" font-size="24" fill="#94a3b8" text-anchor="middle" dy=".3em">AI Memory Visualization</text>
+                        </svg>
+                    </div>
+                    <div class="md:w-1/2">
+                        <h2 class="text-3xl md:text-4xl font-bold mb-6">What does <span class="text-brand-purple">'Stateful'</span> mean?</h2>
+                        <p class="text-lg text-slate-300 mb-6 leading-relaxed">
+                            To be 'stateful' means having a <strong>persistent memory</strong> that updates and learns. Instead of treating every interaction as day one, a stateful agent maintains a continuous "state"—an accumulated history of experience.
+                        </p>
+                        <div class="space-y-4">
+                            <div class="group p-4 bg-slate-800 rounded-xl border border-slate-700 hover:border-brand-purple/50 transition cursor-default">
+                                <div class="flex items-start gap-4">
+                                    <div class="p-2 bg-brand-purple/20 rounded-lg text-brand-purple">
+                                        <span class="material-symbols-outlined">fingerprint</span>
+                                    </div>
+                                    <div>
+                                        <h3 class="font-bold text-white group-hover:text-brand-purple transition">Persistent Identity</h3>
+                                        <p class="text-sm text-slate-400 mt-1">It doesn't start fresh every time. It exists continuously.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="group p-4 bg-slate-800 rounded-xl border border-slate-700 hover:border-brand-accent/50 transition cursor-default">
+                                <div class="flex items-start gap-4">
+                                    <div class="p-2 bg-brand-accent/20 rounded-lg text-brand-accent">
+                                        <span class="material-symbols-outlined">history_edu</span>
+                                    </div>
+                                    <div>
+                                        <h3 class="font-bold text-white group-hover:text-brand-accent transition">Active Memory Formation</h3>
+                                        <p class="text-sm text-slate-400 mt-1">It processes experiences into evolving memories, not just static storage.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="group p-4 bg-slate-800 rounded-xl border border-slate-700 hover:border-brand-success/50 transition cursor-default">
+                                <div class="flex items-start gap-4">
+                                    <div class="p-2 bg-brand-success/20 rounded-lg text-brand-success">
+                                        <span class="material-symbols-outlined">trending_up</span>
+                                    </div>
+                                    <div>
+                                        <h3 class="font-bold text-white group-hover:text-brand-success transition">Learning Through State</h3>
+                                        <p class="text-sm text-slate-400 mt-1">Past interactions directly change future behavior.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    
+        <!-- Section 2: Comparison Interactive -->
+        <section id="comparison" class="py-24 bg-slate-950 relative">
+            <div class="max-w-5xl mx-auto px-4">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-bold mb-4">The Big Difference</h2>
+                    <p class="text-slate-400">Switch between the two paradigms to see how they handle tasks.</p>
+                </div>
+    
+                <!-- Toggle Control -->
+                <div class="flex justify-center mb-10">
+                    <div class="bg-slate-900 p-1 rounded-full border border-slate-700 flex relative">
+                        <div id="toggle-bg" class="absolute top-1 left-1 w-[140px] h-[40px] bg-slate-700 rounded-full transition-all duration-300 ease-in-out"></div>
+                        <button onclick="setComparisonMode('stateless')" class="relative z-10 w-[140px] py-2 rounded-full font-medium text-sm transition-colors duration-300 text-white" id="btn-compare-stateless">Stateless LLM</button>
+                        <button onclick="setComparisonMode('stateful')" class="relative z-10 w-[140px] py-2 rounded-full font-medium text-sm transition-colors duration-300 text-slate-400" id="btn-compare-stateful">Stateful Agent</button>
+                    </div>
+                </div>
+    
+                <!-- Dynamic Comparison Card -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                    <!-- Visual Analogy -->
+                    <div class="order-2 md:order-1 flex justify-center">
+                        <div id="analogy-image-container" class="relative w-64 h-64">
+                             <svg id="img-stateless" viewBox="0 0 512 512" preserveAspectRatio="xMidYMid slice" class="absolute inset-0 w-full h-full object-cover rounded-2xl shadow-2xl transition-opacity duration-500 opacity-100 border border-slate-700" xmlns="http://www.w3.org/2000/svg">
+                                <rect width="100%" height="100%" fill="#0f172a"/>
+                                <path d="M150 100 h212 v312 h-212 z" fill="#334155" stroke="#475569" stroke-width="4"/>
+                                <rect x="170" y="130" width="172" height="60" fill="#0f172a"/>
+                                <text x="256" y="170" font-family="monospace" font-size="32" fill="#ef4444" text-anchor="middle">0</text>
+                                <g fill="#94a3b8">
+                                    <circle cx="190" cy="240" r="15"/><circle cx="256" cy="240" r="15"/><circle cx="322" cy="240" r="15"/>
+                                    <circle cx="190" cy="290" r="15"/><circle cx="256" cy="290" r="15"/><circle cx="322" cy="290" r="15"/>
+                                    <circle cx="190" cy="340" r="15"/><circle cx="256" cy="340" r="15"/><circle cx="322" cy="340" r="15"/>
+                                </g>
+                             </svg>
+                             <svg id="img-stateful" viewBox="0 0 512 512" preserveAspectRatio="xMidYMid slice" class="absolute inset-0 w-full h-full object-cover rounded-2xl shadow-2xl transition-opacity duration-500 opacity-0 border border-brand-accent" xmlns="http://www.w3.org/2000/svg">
+                                <rect width="100%" height="100%" fill="#1e293b"/>
+                                <circle cx="256" cy="200" r="80" fill="#06b6d4" opacity="0.2"/>
+                                <circle cx="256" cy="200" r="60" fill="none" stroke="#06b6d4" stroke-width="4"/>
+                                <circle cx="236" cy="190" r="8" fill="#06b6d4"/>
+                                <circle cx="276" cy="190" r="8" fill="#06b6d4"/>
+                                <path d="M236 230 q20 20 40 0" fill="none" stroke="#06b6d4" stroke-width="4" stroke-linecap="round"/>
+                                <rect x="196" y="300" width="120" height="140" rx="20" fill="#334155"/>
+                                <path d="M256 300 v140" stroke="#475569" stroke-width="2"/>
+                             </svg>
+                        </div>
+                    </div>
+    
+                    <!-- Text Content -->
+                    <div class="order-1 md:order-2 bg-slate-900 rounded-2xl border border-slate-800 p-8 shadow-xl min-h-[350px] flex flex-col justify-center transition-colors duration-500" id="comparison-card">
+                        <div class="mb-6">
+                            <span id="comp-subtitle" class="text-xs font-bold tracking-wider uppercase text-slate-500">The Forgetful Genius</span>
+                            <h3 id="comp-title" class="text-3xl font-bold text-white mt-1">Stateless LLM</h3>
+                        </div>
+                        
+                        <div class="space-y-6">
+                            <div class="flex gap-4">
+                                <div class="mt-1 text-slate-500" id="icon-memory"><span class="material-symbols-outlined">restart_alt</span></div>
+                                <div>
+                                    <h4 class="font-bold text-slate-200 text-sm uppercase">Memory</h4>
+                                    <p id="desc-memory" class="text-slate-400 text-sm mt-1">Resets completely after every session. Limited only to the current "context window".</p>
+                                </div>
+                            </div>
+                            <div class="flex gap-4">
+                                <div class="mt-1 text-slate-500" id="icon-task"><span class="material-symbols-outlined">running_with_errors</span></div>
+                                <div>
+                                    <h4 class="font-bold text-slate-200 text-sm uppercase">Task Handling</h4>
+                                    <p id="desc-task" class="text-slate-400 text-sm mt-1">Struggles with multi-step projects. Loses the goal halfway through complex sequences.</p>
+                                </div>
+                            </div>
+                            <div class="flex gap-4">
+                                <div class="mt-1 text-slate-500" id="icon-analogy"><span class="material-symbols-outlined">calculate</span></div>
+                                <div>
+                                    <h4 class="font-bold text-slate-200 text-sm uppercase">Analogy</h4>
+                                    <p id="desc-analogy" class="text-slate-400 text-sm mt-1">Like a calculator: solves the current equation perfectly, but forgets the previous one instantly.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    
+        <!-- Section 3: How it Works (Architecture) -->
+        <section id="architecture" class="py-24 bg-slate-900">
+            <div class="max-w-6xl mx-auto px-4">
+                <h2 class="text-3xl md:text-4xl font-bold mb-12 text-center">How Do They Work? <span class="text-brand-accent">Plan-then-Execute</span></h2>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <!-- Theory Column -->
+                    <div class="lg:col-span-1 space-y-6">
+                        <p class="text-slate-300 leading-relaxed">
+                            To cure amnesia, we separate <strong>Thinking</strong> (Planning) from <strong>Doing</strong> (Executing). 
+                            Instead of reacting wildly to every input, a stateful agent follows a disciplined script.
+                        </p>
+                        <div class="bg-slate-800 p-6 rounded-xl border-l-4 border-red-500">
+                            <h4 class="font-bold text-white mb-2 flex items-center gap-2">
+                                <span class="material-symbols-outlined text-red-500">warning</span>
+                                The "ReAct" Trap
+                            </h4>
+                            <p class="text-sm text-slate-400">
+                                Reactive agents grab ingredients from the fridge one by one. They realize halfway through they are missing eggs. <br><strong>Result: Failure.</strong>
+                            </p>
+                        </div>
+                        <div class="bg-slate-800 p-6 rounded-xl border-l-4 border-brand-success">
+                            <h4 class="font-bold text-white mb-2 flex items-center gap-2">
+                                <span class="material-symbols-outlined text-brand-success">check_circle</span>
+                                Plan-then-Execute
+                            </h4>
+                            <p class="text-sm text-slate-400">
+                                Stateful agents write the full recipe first. Then, they execute step-by-step. <br><strong>Result: Success.</strong>
+                            </p>
+                        </div>
+                    </div>
+    
+                    <!-- Interactive Simulator -->
+                    <div class="lg:col-span-2 bg-slate-950 rounded-2xl border border-slate-800 p-6 md:p-8 relative overflow-hidden">
+                        <div class="absolute top-0 right-0 p-4 opacity-20">
+                            <span class="material-symbols-outlined text-9xl">architecture</span>
+                        </div>
+    
+                        <h3 class="text-xl font-bold text-white mb-6">Simulation: The Coding Agent</h3>
+                        
+                        <!-- Simulation Area -->
+                        <div class="space-y-6">
+                            <!-- Step 1: Initialize -->
+                            <div id="sim-step-1" class="transition-all duration-500">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-brand-purple font-mono font-bold text-sm">AGENT 1: THE PLANNER</span>
+                                    <span class="text-xs text-slate-500 font-mono">Status: <span id="planner-status">Waiting</span></span>
+                                </div>
+                                <div class="bg-slate-900 rounded-lg border border-slate-700 p-4">
+                                    <p class="text-slate-400 text-sm mb-4">Goal: Build a Weather Widget</p>
+                                    <button onclick="runSimulationStep(1)" id="btn-sim-1" class="px-4 py-2 bg-brand-purple hover:bg-violet-600 text-white text-sm rounded transition flex items-center gap-2">
+                                        <span class="material-symbols-outlined text-sm">edit_note</span> Generate Plan &amp; Setup
+                                    </button>
+                                    <div id="plan-output" class="hidden mt-4 space-y-2 font-mono text-xs text-green-400">
+                                        <div class="flex items-center gap-2"><span class="material-symbols-outlined text-xs">check</span> Created git repository</div>
+                                        <div class="flex items-center gap-2"><span class="material-symbols-outlined text-xs">check</span> Created progress.log</div>
+                                        <div class="flex items-center gap-2"><span class="material-symbols-outlined text-xs">list</span> Defined tasks: [Fetch API, UI Layout, Display Logic]</div>
+                                    </div>
+                                </div>
+                            </div>
+    
+                            <!-- Connector -->
+                            <div class="flex justify-center h-8 relative">
+                                 <div class="w-0.5 h-full bg-slate-700"></div>
+                                 <div id="sim-connector" class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-slate-800 border border-slate-600 px-2 py-0.5 rounded text-[10px] text-slate-400">Handover</div>
+                            </div>
+    
+                            <!-- Step 2: Execute -->
+                            <div id="sim-step-2" class="opacity-50 pointer-events-none transition-all duration-500">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-brand-accent font-mono font-bold text-sm">AGENT 2: THE EXECUTOR</span>
+                                    <span class="text-xs text-slate-500 font-mono">Session: <span id="executor-session">0</span></span>
+                                </div>
+                                <div class="bg-slate-900 rounded-lg border border-slate-700 p-4">
+                                    <div class="flex items-center justify-between mb-3">
+                                        <p class="text-slate-400 text-sm">Action: Pick 1 task from log. Execute. Commit.</p>
+                                        <div id="progress-bar-bg" class="w-32 h-2 bg-slate-800 rounded-full overflow-hidden">
+                                            <div id="progress-bar-fill" class="h-full bg-brand-accent w-0 transition-all duration-500"></div>
+                                        </div>
+                                    </div>
+                                    
+                                    <button onclick="runSimulationStep(2)" id="btn-sim-2" class="px-4 py-2 bg-brand-accent hover:bg-cyan-600 text-slate-900 font-bold text-sm rounded transition flex items-center gap-2">
+                                        <span class="material-symbols-outlined text-sm">terminal</span> Run Next Task
+                                    </button>
+    
+                                    <div id="console-output" class="mt-4 bg-black rounded p-3 font-mono text-xs text-slate-300 h-24 overflow-y-auto">
+                                        <span class="text-slate-600">&gt; System Ready... waiting for plan.</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+    
+                    </div>
+                </div>
+            </div>
+        </section>
+    
+        <!-- Section 4: Why it Matters -->
+        <section class="py-24 bg-gradient-to-b from-slate-900 to-brand-dark">
+            <div class="max-w-6xl mx-auto px-4">
+                <h2 class="text-3xl md:text-4xl font-bold mb-16 text-center">Why The Future is Stateful</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- Card 1 -->
+                    <div class="bg-slate-800/50 p-6 rounded-2xl border border-slate-700 hover:-translate-y-2 transition duration-300 hover:shadow-xl hover:shadow-brand-accent/10 hover:border-brand-accent/30 group">
+                        <div class="w-12 h-12 bg-slate-700 rounded-xl flex items-center justify-center mb-4 group-hover:bg-brand-accent group-hover:text-slate-900 transition text-brand-accent">
+                            <span class="material-symbols-outlined">person_celebrate</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-2">True Personalization</h3>
+                        <p class="text-slate-400 text-sm">Agents learn your preferences and habits, building a long-term relationship rather than resetting daily.</p>
+                    </div>
+    
+                    <!-- Card 2 -->
+                    <div class="bg-slate-800/50 p-6 rounded-2xl border border-slate-700 hover:-translate-y-2 transition duration-300 hover:shadow-xl hover:shadow-brand-purple/10 hover:border-brand-purple/30 group">
+                        <div class="w-12 h-12 bg-slate-700 rounded-xl flex items-center justify-center mb-4 group-hover:bg-brand-purple group-hover:text-white transition text-brand-purple">
+                            <span class="material-symbols-outlined">model_training</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-2">Learning from Feedback</h3>
+                        <p class="text-slate-400 text-sm">Correct it once, and it remembers. It doesn't make the same mistake twice.</p>
+                    </div>
+    
+                    <!-- Card 3 -->
+                    <div class="bg-slate-800/50 p-6 rounded-2xl border border-slate-700 hover:-translate-y-2 transition duration-300 hover:shadow-xl hover:shadow-brand-success/10 hover:border-brand-success/30 group">
+                        <div class="w-12 h-12 bg-slate-700 rounded-xl flex items-center justify-center mb-4 group-hover:bg-brand-success group-hover:text-white transition text-brand-success">
+                            <span class="material-symbols-outlined">rocket_launch</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-2">Huge Projects</h3>
+                        <p class="text-slate-400 text-sm">Can develop software or conduct research over weeks without losing context or focus.</p>
+                    </div>
+    
+                    <!-- Card 4 -->
+                    <div class="bg-slate-800/50 p-6 rounded-2xl border border-slate-700 hover:-translate-y-2 transition duration-300 hover:shadow-xl hover:shadow-orange-400/10 hover:border-orange-400/30 group">
+                        <div class="w-12 h-12 bg-slate-700 rounded-xl flex items-center justify-center mb-4 group-hover:bg-orange-400 group-hover:text-white transition text-orange-400">
+                            <span class="material-symbols-outlined">engineering</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-2">AgentOps</h3>
+                        <p class="text-slate-400 text-sm">A new field of engineering focused on managing, deploying, and monitoring stateful AI partners.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    
+        <!-- Footer -->
+        <footer class="py-12 border-t border-slate-800 bg-slate-950 text-center">
+            <p class="text-slate-500 mb-2">"From Amnesia to Intelligence"</p>
+            <p class="text-slate-600 text-sm">Created with interactive web technologies &amp; Tailwind CSS</p>
+        </footer>
+    
+        <!-- JavaScript Logic -->
+        <script>
+            // --- Feature 1: Chat Simulator Logic ---
+            
+            const statelessChats = [
+                { user: "Hi, I'm Alex.", bot: "Hello Alex! How can I help you today?" },
+                { user: "I'm a web developer.", bot: "That's great! Web development is a fascinating field." },
+                { user: "What is my name?", bot: "I'm sorry, I don't have access to your personal information or past messages. Who are you?" }, // The Amnesia moment
+                { user: "I just told you...", bot: "I apologize. As an AI, I process each message independently. How can I help you now?" }
+            ];
+    
+            const statefulChats = [
+                { user: "Hi, I'm Alex.", bot: "Hello Alex! Good to meet you. I've created a user profile for you." },
+                { user: "I'm a web developer.", bot: "Noted. I'll tailor my explanations to include code snippets and technical details." },
+                { user: "What is my name?", bot: "Your name is Alex, and you are a web developer." },
+                { user: "Exactly!", bot: "Great. Shall we continue working on the project we started last time?" }
+            ];
+    
+            let statelessIndex = 0;
+            let statefulIndex = 0;
+    
+            function addMessage(containerId, role, text, animate = true) {
+                const container = document.getElementById(containerId);
+                const div = document.createElement('div');
+                const isUser = role === 'user';
+                
+                div.className = `chat-bubble text-xs md:text-sm ${isUser ? 'bg-slate-700 ml-auto text-white rounded-tr-none' : 'bg-slate-800 mr-auto text-slate-300 rounded-tl-none border border-slate-700'}`;
+                div.innerHTML = `<strong>${isUser ? 'You' : 'AI'}:</strong> ${text}`;
+                container.appendChild(div);
+                container.scrollTop = container.scrollHeight;
+            }
+    
+            document.getElementById('btn-stateless').addEventListener('click', () => {
+                const btn = document.getElementById('btn-stateless');
+                const flash = document.getElementById('amnesia-flash');
+                
+                if (statelessIndex < statelessChats.length) {
+                    // User Msg
+                    addMessage('chat-stateless', 'user', statelessChats[statelessIndex].user);
+                    
+                    // Bot Response (Simulated Delay)
+                    btn.disabled = true;
+                    btn.innerText = 'Thinking...';
+                    
+                    setTimeout(() => {
+                        // Flash effect on the 3rd message (Index 2) to symbolize reset
+                        if(statelessIndex === 2) {
+                            flash.style.opacity = '0.8';
+                            setTimeout(() => flash.style.opacity = '0', 300);
+                        }
+    
+                        addMessage('chat-stateless', 'bot', statelessChats[statelessIndex].bot);
+                        statelessIndex++;
+                        btn.disabled = false;
+                        btn.innerText = statelessIndex === statelessChats.length ? 'Conversation Ended' : 'Send Next Message';
+                        if (statelessIndex === statelessChats.length) btn.disabled = true;
+                    }, 800);
+                }
+            });
+    
+            document.getElementById('btn-stateful').addEventListener('click', () => {
+                const btn = document.getElementById('btn-stateful');
+                
+                if (statefulIndex < statefulChats.length) {
+                    addMessage('chat-stateful', 'user', statefulChats[statefulIndex].user);
+                    
+                    btn.disabled = true;
+                    btn.innerText = 'Thinking...';
+                    
+                    setTimeout(() => {
+                        addMessage('chat-stateful', 'bot', statefulChats[statefulIndex].bot);
+                        statefulIndex++;
+                        btn.disabled = false;
+                        btn.innerText = statefulIndex === statefulChats.length ? 'Conversation Ended' : 'Send Next Message';
+                        if (statefulIndex === statefulChats.length) btn.disabled = true;
+                    }, 800);
+                }
+            });
+    
+    
+            // --- Feature 2: Comparison Toggle Logic ---
+    
+            function setComparisonMode(mode) {
+                const bg = document.getElementById('toggle-bg');
+                const btnStateless = document.getElementById('btn-compare-stateless');
+                const btnStateful = document.getElementById('btn-compare-stateful');
+                const card = document.getElementById('comparison-card');
+                
+                // Images
+                const imgStateless = document.getElementById('img-stateless');
+                const imgStateful = document.getElementById('img-stateful');
+    
+                // Text Elements
+                const title = document.getElementById('comp-title');
+                const subtitle = document.getElementById('comp-subtitle');
+                
+                const descMemory = document.getElementById('desc-memory');
+                const descTask = document.getElementById('desc-task');
+                const descAnalogy = document.getElementById('desc-analogy');
+    
+                const iconMemory = document.getElementById('icon-memory');
+                const iconTask = document.getElementById('icon-task');
+                const iconAnalogy = document.getElementById('icon-analogy');
+    
+                if (mode === 'stateless') {
+                    // UI State
+                    bg.style.transform = 'translateX(0)';
+                    btnStateless.classList.replace('text-slate-400', 'text-white');
+                    btnStateful.classList.replace('text-white', 'text-slate-400');
+                    card.classList.remove('border-brand-accent');
+                    card.classList.add('border-slate-800');
+                    
+                    // Image Fade
+                    imgStateless.classList.remove('opacity-0');
+                    imgStateful.classList.add('opacity-0');
+    
+                    // Content
+                    subtitle.innerText = "The Forgetful Genius";
+                    title.innerText = "Stateless LLM";
+                    title.classList.remove('text-brand-accent');
+                    
+                    descMemory.innerText = "Resets completely after every session. Limited only to the current 'context window'.";
+                    descTask.innerText = "Struggles with multi-step projects. Loses the goal halfway through complex sequences.";
+                    descAnalogy.innerText = "Like a calculator: solves the current equation perfectly, but forgets the previous one instantly.";
+                    
+                    // Icons color reset
+                    [iconMemory, iconTask, iconAnalogy].forEach(el => el.classList.remove('text-brand-accent'));
+                    [iconMemory, iconTask, iconAnalogy].forEach(el => el.classList.add('text-slate-500'));
+    
+                } else {
+                    // UI State
+                    bg.style.transform = 'translateX(100%)';
+                    btnStateful.classList.replace('text-slate-400', 'text-white');
+                    btnStateless.classList.replace('text-white', 'text-slate-400');
+                    card.classList.remove('border-slate-800');
+                    card.classList.add('border-brand-accent');
+    
+                    // Image Fade
+                    imgStateful.classList.remove('opacity-0');
+                    imgStateless.classList.add('opacity-0');
+    
+                    // Content
+                    subtitle.innerText = "The Learning Partner";
+                    title.innerText = "Stateful Agent";
+                    title.classList.add('text-brand-accent');
+    
+                    descMemory.innerText = "Has persistent memory that lasts across many sessions. Builds a history of experience.";
+                    descTask.innerText = "Excels at complex, long-running projects by maintaining a consistent plan.";
+                    descAnalogy.innerText = "Like a personal tutor who remembers your strengths and weaknesses to help you improve.";
+    
+                    // Icons highlight
+                    [iconMemory, iconTask, iconAnalogy].forEach(el => el.classList.remove('text-slate-500'));
+                    [iconMemory, iconTask, iconAnalogy].forEach(el => el.classList.add('text-brand-accent'));
+                }
+            }
+    
+    
+            // --- Feature 3: Architecture Simulator Logic ---
+    
+            let simState = {
+                planned: false,
+                tasksTotal: 3,
+                tasksDone: 0
+            };
+    
+            const consoleLogs = document.getElementById('console-output');
+    
+            function logToSimConsole(text, color = 'text-slate-300') {
+                const span = document.createElement('div');
+                span.className = `${color} mb-1`;
+                span.innerText = `> ${text}`;
+                consoleLogs.appendChild(span);
+                consoleLogs.scrollTop = consoleLogs.scrollHeight;
+            }
+    
+            function runSimulationStep(step) {
+                if (step === 1) {
+                    // Planning Phase
+                    document.getElementById('btn-sim-1').disabled = true;
+                    document.getElementById('btn-sim-1').innerHTML = '<span class="material-symbols-outlined animate-spin text-sm">sync</span> Planning...';
+                    
+                    setTimeout(() => {
+                        document.getElementById('plan-output').classList.remove('hidden');
+                        document.getElementById('planner-status').innerText = "Complete";
+                        document.getElementById('planner-status').className = "text-green-400 font-bold";
+                        
+                        document.getElementById('btn-sim-1').innerHTML = '<span class="material-symbols-outlined text-sm">check</span> Plan Locked';
+                        document.getElementById('btn-sim-1').classList.replace('bg-brand-purple', 'bg-slate-700');
+                        
+                        // Activate Step 2
+                        document.getElementById('sim-step-2').classList.remove('opacity-50', 'pointer-events-none');
+                        logToSimConsole("Plan received: 3 Tasks queued in progress.log", "text-brand-purple");
+                        simState.planned = true;
+                    }, 1000);
+                }
+                
+                if (step === 2) {
+                    // Execution Phase
+                    if (!simState.planned) return;
+                    
+                    if (simState.tasksDone < simState.tasksTotal) {
+                        const tasks = ["Fetching Weather API data...", "Building UI Layout...", "Implementing Display Logic..."];
+                        const currentTask = tasks[simState.tasksDone];
+                        
+                        document.getElementById('btn-sim-2').disabled = true;
+                        
+                        // 1. Read Log
+                        logToSimConsole(`Session ${simState.tasksDone + 1}: Reading progress.log...`);
+                        
+                        setTimeout(() => {
+                            // 2. Execute
+                            logToSimConsole(`Executing: ${currentTask}`, "text-brand-accent");
+                            
+                            setTimeout(() => {
+                                // 3. Commit
+                                simState.tasksDone++;
+                                const pct = (simState.tasksDone / simState.tasksTotal) * 100;
+                                document.getElementById('progress-bar-fill').style.width = `${pct}%`;
+                                document.getElementById('executor-session').innerText = simState.tasksDone;
+                                
+                                logToSimConsole(`Commit: Task ${simState.tasksDone} complete. Log updated.`, "text-green-400");
+                                
+                                document.getElementById('btn-sim-2').disabled = false;
+    
+                                if (simState.tasksDone === simState.tasksTotal) {
+                                    document.getElementById('btn-sim-2').innerHTML = '<span class="material-symbols-outlined text-sm">flag</span> Project Finished';
+                                    document.getElementById('btn-sim-2').classList.replace('bg-brand-accent', 'bg-green-500');
+                                    document.getElementById('btn-sim-2').disabled = true;
+                                    logToSimConsole("ALL SYSTEMS GO. WIDGET DEPLOYED.", "text-green-400 font-bold");
+                                }
+                            }, 800);
+                        }, 600);
+                    }
+                }
+            }
+    
+        </script>
+        
+        <!-- Image Sources Comment -->
+        <!--
+        "/gen?prompt=abstract+digital+brain+with+fading+data+pixels+representing+amnesia,+cyberpunk+style,+dark+background,+neon+blue+and+purple&aspect=16:9"
+        "/gen?prompt=abstract+3d+visualization+of+artificial+intelligence+memory+forming,+glowing+connected+nodes+in+a+network,+cyan+and+violet+neon+colors,+dark+background,+cyberpunk+style&aspect=4:3"
+        "/gen?prompt=a+simple+pocket+calculator+glowing+in+a+dark+room,+digital+art,+minimalist&aspect=1:1"
+        "/gen?prompt=a+friendly+robotic+tutor+teaching+a+student,+warm+lighting,+futuristic+style,+digital+art&aspect=1:1"
+        -->
+    
+    </body></html>
