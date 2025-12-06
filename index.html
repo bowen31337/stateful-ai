@@ -267,9 +267,70 @@
             <div class="max-w-6xl mx-auto px-4">
                 <div class="flex flex-col md:flex-row gap-12 items-center mb-16">
                     <div class="md:w-1/2">
-                        <svg viewBox="0 0 800 600" class="rounded-2xl shadow-2xl border border-slate-700 w-full hover:scale-[1.02] transition duration-500" xmlns="http://www.w3.org/2000/svg">
-                            <rect width="100%" height="100%" fill="#1e293b"/>
-                            <text x="50%" y="50%" font-family="sans-serif" font-size="24" fill="#94a3b8" text-anchor="middle" dy=".3em">AI Memory Visualization</text>
+                        <svg viewBox="0 0 800 600" class="rounded-2xl shadow-2xl border border-slate-700 w-full hover:scale-[1.02] transition duration-500" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+                            <!-- Dark Background -->
+                            <rect width="100%" height="100%" fill="#0f172a"/>
+                            
+                            <!-- Defs for Gradients and Glows -->
+                            <defs>
+                                <radialGradient id="node-glow-cyan" cx="50%" cy="50%" r="50%">
+                                    <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.6"/>
+                                    <stop offset="100%" stop-color="#22d3ee" stop-opacity="0"/>
+                                </radialGradient>
+                                <radialGradient id="node-glow-violet" cx="50%" cy="50%" r="50%">
+                                    <stop offset="0%" stop-color="#a78bfa" stop-opacity="0.6"/>
+                                    <stop offset="100%" stop-color="#a78bfa" stop-opacity="0"/>
+                                </radialGradient>
+                            </defs>
+                        
+                            <!-- Network Connections (Lines) -->
+                            <g stroke-width="1.5" stroke-linecap="round">
+                                <!-- Main Hub Connections -->
+                                <line x1="400" y1="300" x2="250" y2="150" stroke="#a78bfa" stroke-opacity="0.4" />
+                                <line x1="400" y1="300" x2="550" y2="150" stroke="#22d3ee" stroke-opacity="0.4" />
+                                <line x1="400" y1="300" x2="200" y2="400" stroke="#22d3ee" stroke-opacity="0.4" />
+                                <line x1="400" y1="300" x2="600" y2="400" stroke="#a78bfa" stroke-opacity="0.4" />
+                                <line x1="400" y1="300" x2="150" y2="280" stroke="#a78bfa" stroke-opacity="0.2" />
+                                <line x1="400" y1="300" x2="650" y2="280" stroke="#22d3ee" stroke-opacity="0.2" />
+                                
+                                <!-- Peripheral Connections -->
+                                <line x1="250" y1="150" x2="150" y2="280" stroke="#a78bfa" stroke-opacity="0.2" />
+                                <line x1="550" y1="150" x2="650" y2="280" stroke="#22d3ee" stroke-opacity="0.2" />
+                                <line x1="200" y1="400" x2="150" y2="280" stroke="#22d3ee" stroke-opacity="0.2" />
+                                <line x1="600" y1="400" x2="650" y2="280" stroke="#a78bfa" stroke-opacity="0.2" />
+                                <line x1="250" y1="150" x2="550" y2="150" stroke="#fff" stroke-opacity="0.1" stroke-dasharray="4 4"/>
+                            </g>
+                        
+                            <!-- Nodes (Glowing Circles) -->
+                            <!-- Central Hub -->
+                            <circle cx="400" cy="300" r="60" fill="url(#node-glow-violet)" />
+                            <circle cx="400" cy="300" r="12" fill="#8b5cf6" stroke="#fff" stroke-width="2" />
+                        
+                            <!-- Satellite Nodes -->
+                            <circle cx="250" cy="150" r="30" fill="url(#node-glow-cyan)" />
+                            <circle cx="250" cy="150" r="6" fill="#06b6d4" />
+                            
+                            <circle cx="550" cy="150" r="30" fill="url(#node-glow-cyan)" />
+                            <circle cx="550" cy="150" r="6" fill="#06b6d4" />
+                            
+                            <circle cx="200" cy="400" r="30" fill="url(#node-glow-cyan)" />
+                            <circle cx="200" cy="400" r="6" fill="#06b6d4" />
+                            
+                            <circle cx="600" cy="400" r="30" fill="url(#node-glow-violet)" />
+                            <circle cx="600" cy="400" r="6" fill="#8b5cf6" />
+                            
+                            <!-- Distant Nodes -->
+                            <circle cx="150" cy="280" r="15" fill="url(#node-glow-violet)" opacity="0.6" />
+                            <circle cx="150" cy="280" r="4" fill="#8b5cf6" />
+                            
+                            <circle cx="650" cy="280" r="15" fill="url(#node-glow-cyan)" opacity="0.6" />
+                            <circle cx="650" cy="280" r="4" fill="#06b6d4" />
+                        
+                            <!-- Floating Particles -->
+                            <circle cx="300" cy="200" r="2" fill="#fff" opacity="0.3" />
+                            <circle cx="500" cy="350" r="2" fill="#fff" opacity="0.3" />
+                            <circle cx="350" cy="450" r="1.5" fill="#22d3ee" opacity="0.4" />
+                            <circle cx="450" cy="100" r="1.5" fill="#a78bfa" opacity="0.4" />
                         </svg>
                     </div>
                     <div class="md:w-1/2">
